@@ -157,7 +157,7 @@ footer span{display:inline-block;padding:6px 16px;border-radius:999px;background
   </symbol>
 </svg>
 
-<main>
+<main id="page" inert>
   <header>
     <h1>Boob Advent</h1>
     <p class="sub">24 fun facts about boobs, one a day</p>
@@ -183,6 +183,16 @@ footer span{display:inline-block;padding:6px 16px;border-radius:999px;background
     <div class="btns">
       <button class="btn alt" id="copy" type="button">Copy fact</button>
       <button class="btn" id="close" type="button">Close</button>
+    </div>
+  </div>
+</div>
+<div class="modal show" id="dmodal" role="alertdialog" aria-modal="true" aria-labelledby="dTitle" aria-describedby="dText">
+  <div class="card">
+    <svg class="cbow" viewBox="0 0 80 44" style="--bc:#ff5fa2" aria-hidden="true"><use href="#bowS"/></svg>
+    <h2 id="dTitle">Disclaimer</h2>
+    <p id="dText">There are no pictures of boobs in this calendar.<br><br>No boobs were harmed in the making of this advent calendar.</p>
+    <div class="btns">
+      <button class="btn" id="dok" type="button">Understood, show me the facts</button>
     </div>
   </div>
 </div>
@@ -505,6 +515,14 @@ sform.addEventListener("submit", e => {
     })
     .finally(() => { clearTimeout(timer); btn.disabled = false; btn.textContent = "Send fact"; });
 });
+
+/* disclaimer: must be dismissed before the page can be used */
+$("dok").addEventListener("click", () => {
+  $("dmodal").classList.remove("show");
+  $("page").inert = false;
+  document.querySelector(".door") && document.querySelector(".door").focus({ preventScroll: true });
+});
+$("dok").focus();
 
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
