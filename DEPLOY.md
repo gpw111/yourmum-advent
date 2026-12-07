@@ -45,3 +45,15 @@ Each calendar keeps its own votes and submissions (`ratings`, `ratings_sonic`, `
 ## Testing before December
 
 Add `#preview` to the address to unlock every door. Doors you open in preview mode aren't remembered.
+
+## Dashboard
+
+`docs/dashboard/index.html` is served at `/dashboard/`. It reads `GET /api/stats` from the Worker:
+visitors and page views per calendar per day, ratings per door, and every submitted joke or fact.
+
+Each calendar sends `POST /api/visit` once per page load with an anonymous random id kept in the
+browser, so visitors are counted once per browser per day (`visits` table). `#preview` loads are not counted.
+
+To lock the dashboard, add a secret called `DASHBOARD_KEY` to the Worker (Cloudflare dashboard >
+Workers > yourmum-advent > Settings > Variables and Secrets > Add > type Secret). The dashboard then
+asks for the key once and remembers it in that browser.

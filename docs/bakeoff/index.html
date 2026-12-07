@@ -410,6 +410,19 @@ function renderRate() {
     '<button type="button" data-v="' + k + '" aria-pressed="' + (myVotes[current] === k) + '">' + l +
     (live ? '<small>' + (Number(c[k]) || 0) + '</small>' : "") + '</button>').join("");
 }
+/* visitor tracking: an anonymous random id per browser, one ping per page load */
+(() => {
+  if (location.hash === "#preview") return;
+  let vid = "";
+  try {
+    vid = localStorage.getItem("advent-vid") || "";
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(vid)) {
+      vid = (self.crypto && crypto.randomUUID) ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem("advent-vid", vid);
+    }
+  } catch (e) { vid = Math.random().toString(36).slice(2) + Date.now().toString(36); }
+  fetch(API + "/api/visit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ site: SITE, vid }) }).catch(() => {});
+})();
 fetch(API + "/api/ratings?site=" + SITE).then(r => r.ok ? r.json() : Promise.reject()).then(rows => {
   if (!Array.isArray(rows)) return;
   for (const r of rows) {
