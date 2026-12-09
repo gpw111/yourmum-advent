@@ -21,7 +21,8 @@ const SITES = {
   pokemon: { ratings: "ratings_pokemon", submissions: "submissions_pokemon", votes: ["knew", "noway", "blown"] },
   boobs:   { ratings: "ratings_boobs",   submissions: "submissions_boobs",   votes: ["knew", "noway", "blown"] },
   cranes:  { ratings: "ratings_cranes",  submissions: "submissions_cranes",  votes: ["knew", "noway", "blown"] },
-  genz:    { ratings: "ratings_genz",    submissions: "submissions_genz",    votes: ["knew", "noway", "blown"] }
+  genz:    { ratings: "ratings_genz",    submissions: "submissions_genz",    votes: ["knew", "noway", "blown"] },
+  millennial: { ratings: "ratings_millennial", submissions: "submissions_millennial", votes: ["knew", "noway", "blown"] }
 };
 const SCHEMA = Object.values(SITES).flatMap(t => [
   "CREATE TABLE IF NOT EXISTS " + t.ratings + " (day INTEGER NOT NULL, vote TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, vote))",
