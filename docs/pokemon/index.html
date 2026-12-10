@@ -130,7 +130,20 @@ footer span{display:inline-block;padding:6px 16px;border-radius:999px;background
 @keyframes blink{50%{opacity:0}}
 .title.go{animation:wipe .45s steps(6,end) forwards}
 @keyframes wipe{to{clip-path:inset(0 0 100% 0)}}
-@media(prefers-reduced-motion:reduce){.door{transition:none}.cell.today .door,.cell.ready .door,.shake,.card,.tw,.lights i,.title button{animation:none}.streak{display:none}.title.go{animation:none;display:none}}
+/* birthday surprise on door 10 */
+.bday{display:none;font-family:"Press Start 2P",monospace;font-size:clamp(15px,3.6vw,20px);line-height:1.5;margin:0 0 14px;padding:10px 8px;border:4px solid #1b1b1b;background:#ffde00;color:#c3121f;box-shadow:4px 4px 0 #1b1b1b;animation:bdayPop .6s steps(6) both,bdayHue 1.2s steps(4) infinite .6s}
+.bday.on{display:block}
+.bday small{display:block;font-size:.55em;color:#1b1b1b;margin-top:6px}
+@keyframes bdayPop{0%{transform:scale(.2) rotate(-8deg)}70%{transform:scale(1.12) rotate(3deg)}100%{transform:none}}
+@keyframes bdayHue{0%{color:#c3121f}25%{color:#2a75bb}50%{color:#1a8f3a}75%{color:#7b2fbe}}
+#party{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
+#party i{position:absolute;top:-20px;width:9px;height:14px;animation:confetti linear forwards}
+#party b{position:absolute;bottom:-140px;width:52px;height:64px;border-radius:50% 50% 46% 46%;animation:balloon ease-in forwards}
+#party b::before{content:"";position:absolute;left:12px;top:10px;width:12px;height:18px;border-radius:50%;background:rgba(255,255,255,.55)}
+#party b::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:70px;background:rgba(255,255,255,.7);transform:translateX(-50%)}
+@keyframes confetti{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--r))}}
+@keyframes balloon{to{transform:translate3d(var(--dx),-130vh,0) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.bday{animation:none}#party{display:none}.door{transition:none}.cell.today .door,.cell.ready .door,.shake,.card,.tw,.lights i,.title button{animation:none}.streak{display:none}.title.go{animation:none;display:none}}
 </style>
 </head>
 <body>
@@ -217,6 +230,7 @@ footer span{display:inline-block;padding:6px 16px;border-radius:999px;background
   <div class="card">
     <svg class="cbow" viewBox="0 0 80 44" style="--bc:#c3121f" aria-hidden="true"><use href="#bowS"/></svg>
     <div class="art" id="mArt"></div>
+    <p class="bday" id="bday" role="status">🎂 HAPPY BIRTHDAY! 🎈<small>Have the best day, birthday trainer!</small></p>
     <h2 id="mTitle"></h2>
     <p id="mFact"></p>
     <p class="ratel">Did you know that one?</p>
@@ -506,6 +520,7 @@ function openModal(m, focusEl) {
 }
 function closeModal(m) {
   m.classList.remove("show");
+  if (m === modal) { $("bday").classList.remove("on"); const p = $("party"); if (p) p.remove(); }
   if (lastFocus) lastFocus.focus();
 }
 function show(n) {
@@ -515,6 +530,28 @@ function show(n) {
   $("mFact").textContent = FACTS[n - 1];
   renderRate();
   openModal(modal, $("close"));
+  if (n === BDAY) party();
+}
+
+/* door 10 is a birthday: banner, balloons and confetti */
+const BDAY = 10;
+function party() {
+  const b = $("bday");
+  b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
+  const old = $("party"); if (old) old.remove();
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const p = document.createElement("div");
+  p.id = "party"; p.setAttribute("aria-hidden", "true");
+  const cols = ["#ffde00", "#c3121f", "#2a75bb", "#1a8f3a", "#ff7ad9", "#ffffff", "#ff9f1c"];
+  const rnd = (a, z) => a + Math.random() * (z - a);
+  let h = "";
+  for (let i = 0; i < 120; i++) h += '<i style="left:' + rnd(0, 100).toFixed(1) + 'vw;background:' + cols[i % cols.length] + ';--dx:' + rnd(-120, 120).toFixed(0) + 'px;--r:' + rnd(360, 1440).toFixed(0) + 'deg;animation-duration:' + rnd(2.6, 5).toFixed(2) + 's;animation-delay:' + rnd(0, 1.6).toFixed(2) + 's;' + (i % 3 ? "" : "border-radius:50%;width:10px;height:10px;") + '"></i>';
+  for (let i = 0; i < 14; i++) h += '<b style="left:' + rnd(2, 92).toFixed(1) + 'vw;background:' + cols[i % 5] + ';--dx:' + rnd(-80, 80).toFixed(0) + 'px;--r:' + rnd(-20, 20).toFixed(0) + 'deg;animation-duration:' + rnd(5, 8).toFixed(2) + 's;animation-delay:' + rnd(0, 2.5).toFixed(2) + 's"></b>';
+  p.innerHTML = h;
+  document.body.appendChild(p);
+  setTimeout(() => { if (p.isConnected) p.remove(); }, 11000);
+  // extra snow-and-sparkle bursts around the screen
+  [0, 500, 1000].forEach((t, k) => setTimeout(() => { try { fg.burst(innerWidth * (0.2 + 0.3 * k), innerHeight * 0.35); } catch (e) {} }, t));
 }
 
 /* ratings: counts come from /api on Cloudflare; your own vote is remembered here */
