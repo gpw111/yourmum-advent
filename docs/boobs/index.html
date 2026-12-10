@@ -96,6 +96,9 @@ footer span{display:inline-block;padding:6px 16px;border-radius:999px;background
 .btn.alt{background:transparent;color:var(--red2);box-shadow:inset 0 0 0 2px var(--red2)}
 .rate button[aria-pressed=true]{background:var(--red2);border-color:var(--red2)}
 .link{background:var(--red2)}
+.ascii{margin:4px auto 14px;max-width:100%}
+.ascii pre{display:inline-block;max-width:100%;overflow-x:auto;text-align:left;margin:0;padding:12px 14px;font:clamp(9px,2.3vw,12.5px)/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c2185b;background:#fff0f6;border:2px dashed #f48fb1;border-radius:12px}
+.ascii figcaption{font-size:13px;font-weight:700;color:#8a4b63;margin-top:6px}
 @media(prefers-reduced-motion:reduce){.door{transition:none}.cell.today .door,.shake,.card,.tw,.lights i{animation:none}}
 </style>
 </head>
@@ -178,6 +181,7 @@ footer span{display:inline-block;padding:6px 16px;border-radius:999px;background
     <div class="art" id="mArt"></div>
     <h2 id="mTitle"></h2>
     <p id="mFact"></p>
+    <figure class="ascii" id="mAscii" hidden><pre aria-label="ASCII art of a bra drying on a washing line, cups labelled A and B"></pre><figcaption>As promised, no boobs. Just the bra, drying on the line.</figcaption></figure>
     <p class="ratel">Did you know that one?</p>
     <div class="rate" id="rate"></div>
     <div class="btns">
@@ -391,11 +395,17 @@ function closeModal(m) {
   m.classList.remove("show");
   if (lastFocus) lastFocus.focus();
 }
+/* ASCII art extras, by day */
+const ASCII = { 10: "  ~~~~~~[]~~~~~~~~~~~~~~~~~~~~~~~[]~~~~~~\n         \\\\                     //\n          \\\\                   //\n           \\\\ .-------.-------.//\n            \\/        Y        \\/\n            |    A    |    B    |\n             \\       / \\       /\n      o=======`-----'   `-----'=======o\n\n       A  <  B  <  C  <  D  <  DD  ..." };
+
 function show(n) {
   current = n;
   $("mArt").innerHTML = CARTOONS[n - 1];
   $("mTitle").textContent = "Day " + n;
   $("mFact").textContent = FACTS[n - 1];
+  const asc = $("mAscii");
+  asc.hidden = !ASCII[n];
+  asc.querySelector("pre").textContent = ASCII[n] || "";
   renderRate();
   openModal(modal, $("close"));
 }
