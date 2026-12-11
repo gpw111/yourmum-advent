@@ -107,6 +107,10 @@ footer span{display:inline-block;padding:6px 16px;border-radius:999px;background
 @keyframes twk{50%{transform:scale(.55) rotate(45deg);opacity:.5}}
 .sub{margin:8px 0 0;font-weight:800;color:#ffd6ea;font-size:clamp(15px,2.4vw,18px)}
 .sub b{color:var(--teal)}
+.reset{position:fixed;top:12px;right:12px;z-index:8;font:800 13px/1 Nunito,system-ui,sans-serif;color:var(--cream);background:rgba(0,0,0,.5);border:2px solid var(--gold);border-radius:999px;padding:9px 14px;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.reset:hover{background:rgba(0,0,0,.7)}
+.reset:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+.reset.sure{background:var(--red2);border-color:var(--cream);color:#fff}
 @media(prefers-reduced-motion:reduce){.sp{animation:none}.door{transition:none}.cell.today .door,.shake,.card,.tw,.lights i{animation:none}}
 </style>
 </head>
@@ -164,6 +168,7 @@ footer span{display:inline-block;padding:6px 16px;border-radius:999px;background
 </svg>
 
 <main>
+  <button class="reset" id="resetDoors" type="button" aria-label="Reset doors: close every opened door">↺ Reset doors</button>
   <header>
     <div class="titlewrap">
       <svg class="sp a" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0Q10 10 20 10Q10 10 10 20Q10 10 0 10Q10 10 10 0Z" fill="#ffd36b"/></svg>
@@ -360,6 +365,25 @@ function render() {
   } else if (t > 24) s.textContent = "Every door is open. Merry Christmas! 메리 크리스마스!";
   else s.textContent = "It's " + t + " December. Door " + t + " is waiting.";
 }
+
+/* reset: shut every opened door (two taps, so it can't happen by accident) */
+let resetArm = 0;
+$("resetDoors").addEventListener("click", () => {
+  const btn = $("resetDoors");
+  if (!opened.length) { say("All the doors are already shut."); return; }
+  if (!resetArm) {
+    btn.classList.add("sure"); btn.textContent = "Tap again to shut all";
+    resetArm = setTimeout(() => { resetArm = 0; btn.classList.remove("sure"); btn.textContent = "↺ Reset doors"; }, 3500);
+    return;
+  }
+  clearTimeout(resetArm); resetArm = 0;
+  btn.classList.remove("sure"); btn.textContent = "↺ Reset doors";
+  opened = [];
+  try { if (!preview()) localStorage.removeItem(KEY); } catch (e) {}
+  grid.querySelectorAll(".cell.open").forEach(c => c.classList.remove("open"));
+  setTimeout(render, 900);
+  say("All doors shut. Start again!");
+});
 
 let tTimer;
 function say(msg) {
